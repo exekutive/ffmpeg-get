@@ -4,49 +4,50 @@
 
     FFMPEG install script
     http://github.com/exekutive/ffmpeg-get
-    7-DEC-2026
+    11-DEC-2026
 
-    Dependencies:
+    Note:   This script must first be configured to your system in the ff_conf.sh file. It will fail otherwise.
+            The options you want in FFMPEG are also set there.
 
-Make sure needed packages are installed and registered to pkg-config
-Make sure you have have filesystem ownership of the directories you are installing into
+    Requirements:
+
+        *   Toolchain: git, pkg-config, and XCode for Metal acceleration. (or standalone Metal.xctoolchain).
+        *   External libraries installed, registered to pkg-config, and environments configured.
+        *   Filesystem ownership of install directories.
 
     FFMPEG info
 
-archive				: https://ffmpeg.org/releases/
-git repo URL		: https://git.ffmpeg.org/ffmpeg.git
-github mirror		: https://github.com/FFmpeg/FFmpeg/ (no release packages)
-Compile guide		: https://trac.ffmpeg.org/wiki/CompilationGuide
-FAQ					: https://ffmpeg.org/faq.html#Compilation
+        archive				: https://ffmpeg.org/releases/
+        git repo URL		: https://git.ffmpeg.org/ffmpeg.git
+        github mirror		: https://github.com/FFmpeg/FFmpeg/ (no release packages)
+        Compile guide		: https://trac.ffmpeg.org/wiki/CompilationGuide
+        FAQ					: https://ffmpeg.org/faq.html#Compilation
 
-Other options may be found by examining ./configure --help
+        Other options may be found by examining ./configure --help
 
 COMMENTBLOCK
 
-
-
 source "${0:A:h}/ff_conf.sh"            # import configuration variables
 source "${0:A:h}/ff_func.sh"            # import my functions
-
 
 ###############                  Main           #########################
 
 printf "http://github.com/exekutive/ffmpeg-get"
 printf "\n\nBegin FFMPEG compile script ...\n"
 
-pushd "${userPath}"	# store current dir and change to working dir
-mkdir -p "${logdir}"
+mkdir -p "${userPath}" "${logdir}"
+pushd -q "${userPath}" || exit 1	# store current dir and change to working dir
 
-gitquery #										fetch latest stable release tag
-# ffcheck #										compare installed version stamp against latest release
-# gitdownload #									download/update source to latest release tag
-# ffconfig #										Configure ffmpeg
-# ffmake #										Make ffmpeg
-# ffinstall #										install into filesystem and write version stamp
-# fftest #										verify build + install
+gitquery        # fetch latest stable release tag
+ffcheck         # compare installed version stamp against latest release
+gitdownload     # download/update source to latest release tag
+ffconfig        # Configure ffmpeg
+ffmake          # Make ffmpeg
+fftest          # verify ffmpeg built correctly
+ffinstall       # install into filesystem and write version stamp
 
-printf "\n\nDone."
+printf "\nDone."
 printf "\nDebug logs were recorded to: %s" "${logdir}"
-printf "\n\nDon't forget to add %s to your path environment variable, and remember to restart your shell\n\n" "${ffInstPath}/bin"
+printf "\nList of all enabled external libraries, encoders/decoders, muxers, protocols, filters and hwaccels can be found in config-output.txt\n\n"
 
-popd					# change back to starting dir
+popd -q					# change back to starting dir
